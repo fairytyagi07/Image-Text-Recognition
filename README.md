@@ -1,135 +1,121 @@
 # Artificial Intelligence Project 4: Image or Text Recognition Basic
-
-This project is a beginner-friendly Python application that performs Optical Character Recognition (OCR). It takes an image as input, applies image preprocessing techniques to enhance readability, uses Tesseract OCR to extract text, filters the results to retain only high-confidence matches (>= 80%), draws bounding boxes around detected text, and saves the outputs.
-
----
-
-## Key Concepts
-
-### What is OCR?
-Optical Character Recognition (OCR) is a technology that converts different types of documents, such as scanned paper documents, PDF files, or images captured by a digital camera, into editable and searchable data. It works by analyzing the patterns of light and dark that make up letters and numbers on an image to identify actual characters.
-
-### What is Preprocessing?
-Image preprocessing is a critical step in computer vision and machine learning. Raw images often contain noise, uneven lighting, skewness, or low contrast, which can significantly degrade OCR accuracy. Preprocessing transforms the raw image into a clean, normalized format that is easier for the OCR engine to process.
-
-### Why Preprocessing and Filtering Steps are Used:
-1. **Grayscale Conversion:** Converting a color image (BGR) to grayscale reduces the complexity of the data from three color channels to a single intensity channel. This speeds up processing and focuses on structural details like shapes and edges.
-2. **Gaussian Blur:** Applying a Gaussian blur smooths the image, reducing high-frequency noise, sensor artifacts, and minor textures that could be mistaken for text edges.
-3. **Adaptive Thresholding:** Unlike simple thresholding, adaptive thresholding calculates different threshold values for different regions of the image. This handles varying lighting conditions, shadows, and gradients across the image, producing a clean binary (black and white) image.
-4. **Deskewing:** Text in images is often captured at an angle (tilted). Deskewing detects the tilt angle of the text blocks and rotates the image back to a straight, horizontal orientation, making it readable for the OCR engine.
-5. **Confidence Filtering:** OCR engines return a confidence score (from 0% to 100%) for each recognized word. By filtering out results with confidence below 80%, we prevent false positives, misread letters, and noise from cluttering our final output.
+This project takes an image as input, applies image preprocessing using OpenCV, extracts text using Tesseract OCR, keeps only high-confidence text results, and saves the final output.
 
 ---
 
-## Installation Guide
+## Features
 
-### Step 1: Install Python Dependencies
-First, ensure you have Python 3.7+ installed. Then install the required Python libraries using the `requirements.txt` file:
-```bash
-pip install -r requirements.txt
-```
-
-### Step 2: Install Tesseract OCR Engine
-
-Pytesseract is a Python wrapper for Google's Tesseract OCR engine. You must install the actual Tesseract engine on your operating system for it to work:
-
-#### Windows:
-1. Download the Windows installer from [UB-Mannheim Tesseract OCR](https://github.com/UB-Mannheim/tesseract/wiki).
-2. Run the installer and complete the setup. The default installation path is usually:
-   `C:\Program Files\Tesseract-OCR\tesseract.exe`
-3. The project code is designed to automatically detect Tesseract at this default location on Windows. If installed elsewhere, add Tesseract to your system's environment variable `PATH`.
-
-#### macOS:
-1. Open your terminal and install via Homebrew:
-   ```bash
-   brew install tesseract
-   ```
-
-#### Linux (Ubuntu/Debian):
-1. Open your terminal and run:
-   ```bash
-   sudo apt-get update
-   sudo apt-get install tesseract-ocr
-   ```
+- Reads text from an image
+- Uses OpenCV for image preprocessing
+- Converts image to grayscale
+- Reduces noise using Gaussian blur
+- Applies adaptive thresholding
+- Deskews tilted text
+- Extracts text using Tesseract OCR
+- Filters text with confidence `>= 80%`
+- Draws bounding boxes around detected words
+- Saves extracted text and annotated image
 
 ---
 
-## How to Run the Project
+## Tech Stack
 
-### Option A: Command Line Interface (CLI)
-1. Navigate to the project directory:
-   ```bash
-   cd ./image_text_recognition
-   ```
-2. Run the CLI script:
-   ```bash
-   python main.py
-   ```
-3. When prompted, enter the file path to an image (e.g., `sample_images/sample.png`), or press **Enter** to run the pipeline using the default pre-generated sample image.
-
-### Option B: Interactive Web Portal (Frontend)
-1. Navigate to the project directory:
-   ```bash
-   cd ./image_text_recognition
-   ```
-2. Start the web application:
-   ```bash
-   python web_app.py
-   ```
-3. Open your web browser and navigate to `http://127.0.0.1:8000`.
-4. Drag and drop any image, then click **Run OCR Recognition** to view the annotated results and confidence details on the light-themed minimalist interface.
+- Python
+- OpenCV
+- NumPy
+- Pytesseract
+- Tesseract OCR Engine
 
 ---
 
-## Expected Output
-
-### Terminal Output
-When running the script, the terminal will display the individual words detected with a confidence level of 80% or greater, followed by the combined extracted text:
+## Project Structure
 
 ```text
-Enter image path (or press Enter for sample): 
+Image-Text-Recognition/
+│
+├── main.py
+├── requirements.txt
+├── README.md
+│
+├── sample_images/
+│   └── sample.png
+│
+└── outputs/
+    ├── output_image.png
+    └── output_text.txt
+Installation
+1. Clone the Repository
+git clone https://github.com/fairytyagi07/Image-Text-Recognition.git
+cd Image-Text-Recognition
+2. Install Python Dependencies
 
---- Extracted Text and Confidence ---
-Text: 'ARTIFICIAL' | Confidence: 96.0%
-Text: 'INTELLIGENCE' | Confidence: 96.0%
-Text: 'IMAGE' | Confidence: 96.0%
-Text: 'AND' | Confidence: 95.0%
-Text: 'TEXT' | Confidence: 96.0%
-Text: 'RECOGNITION' | Confidence: 96.0%
-Text: 'CONFIDENCE' | Confidence: 96.0%
-Text: 'THRESHOLD' | Confidence: 96.0%
-Text: '80' | Confidence: 96.0%
-Text: 'PERCENT' | Confidence: 95.0%
-Text: 'SUCCESSFUL' | Confidence: 96.0%
-Text: 'OCR' | Confidence: 95.0%
-Text: 'PIPELINE' | Confidence: 95.0%
+Make sure Python is installed, then run:
 
---- Combined Text ---
-ARTIFICIAL INTELLIGENCE IMAGE AND TEXT RECOGNITION CONFIDENCE THRESHOLD 80 PERCENT SUCCESSFUL OCR PIPELINE
+pip install -r requirements.txt
+3. Install Tesseract OCR
+
+pytesseract is only a Python wrapper. You must install the actual Tesseract OCR software separately.
+
+For Windows, install it from:
+
+https://github.com/UB-Mannheim/tesseract/wiki
+
+Default Windows path:
+
+C:\Program Files\Tesseract-OCR\tesseract.exe
+
+The project automatically checks this default path.
+How to Run
+
+Run the project using:
+
+python main.py
+
+The program will ask for an image path:
+
+Enter image path (or press Enter for sample):
+
+Press Enter to use the default sample image:
+
+sample_images/sample.png
+
+Or enter your own image path.
+
+## Sample Output
+ Extracted Text and Confidence 
+Text: 'Types' | Confidence: 96.0%
+Text: 'of' | Confidence: 96.0%
+Text: 'Decision' | Confidence: 96.0%
+Text: 'Tree' | Confidence: 96.0%
+
+Combined Text 
+Types of Decision Tree This algorithm measures how mixed up the data is at a node using something called entropy.
 
 Results saved successfully!
 Annotated image: outputs/output_image.png
 Extracted text: outputs/output_text.txt
-```
+Output Files
 
-### Saved Files
-All outputs are saved to the `outputs/` folder:
-- **`outputs/output_image.png`:** The input image annotated with green bounding boxes and confidence labels around every word that met the threshold.
-- **`outputs/output_text.txt`:** A text file containing the clean, combined extracted text.
+After successful execution, two files are created inside the outputs/ folder:
 
----
+outputs/output_image.png
+outputs/output_text.txt
+output_image.png contains the image with bounding boxes around detected text.
+output_text.txt contains the final extracted text.
 
-## Fallback: Object Detection Alternative
 
-This project is implemented as an **OCR (Text Recognition) Pipeline** because text recognition provides a direct way to extract and save readable data from documents. 
+## How It Works
 
-However, Project 4 can also be implemented as an **Object Detection Pipeline** using a pre-trained deep learning model:
-- **Model:** OpenCV's `dnn` module can load a pre-trained **MobileNet-SSD** (Single Shot MultiBox Detector) model.
-- **Mechanism:** MobileNet-SSD detects and classifies common objects in an image (like cars, people, dogs, chairs) by drawing bounding boxes and displaying labels with confidence percentages.
-- **Why MobileNet-SSD is useful:** It is lightweight, does not require an external engine installation (unlike Tesseract), and runs in real-time on CPU, making it a popular choice for mobile or edge devices.
-- **How it differs:** Object detection recognizes *what* objects are in the image, whereas OCR reads the *text characters* written inside the image.
+The project follows these steps:
 
----
+Reads the input image
+Converts it to grayscale
+Deskews the image if the text is tilted
+Applies Gaussian blur to reduce noise
+Applies adaptive thresholding
+Uses Tesseract OCR to detect text
+Filters words below 80% confidence
+Saves the extracted text and annotated image
+Conclusion
 
-## Conclusion
-This project demonstrates how a robust text recognition pipeline is built. By utilizing basic image processing concepts like converting to grayscale, blurs, and thresholding, we can clean up real-world noise and deliver high-contrast text to Tesseract OCR. Filtering by a confidence score of 80% ensures that the final saved data is highly accurate and reliable for downstream AI tasks.
+This project demonstrates a simple OCR pipeline using Python, OpenCV, and Tesseract OCR. It helps understand basic image preprocessing, text extraction, confidence filtering, and computer vision workflow.
