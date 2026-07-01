@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Text Recognition Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #f8fafc, #eff6ff);
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 1.05rem;
+            font-weight: 500;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 1.25rem;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(148, 163, 184, 0.08), 0 1px 3px rgba(148, 163, 184, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 15px 35px rgba(148, 163, 184, 0.12), 0 1px 3px rgba(148, 163, 184, 0.06);
+        }
+
+        .drop-zone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 1rem;
+            padding: 3rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            background: rgba(248, 250, 252, 0.5);
+            transition: all 0.2s ease;
+        }
+
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: #3b82f6;
+            background: rgba(239, 246, 255, 0.6);
+        }
+
+        .drop-icon {
+            font-size: 2.5rem;
+            color: #3b82f6;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .drop-text {
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 0.25rem;
+        }
+
+        .drop-hint {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        .preview-box {
+            margin-top: 1.5rem;
+            display: none;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            max-height: 300px;
+        }
+
+        .preview-box img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: contain;
+            max-height: 298px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 0.85rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:disabled {
+            background: #cbd5e1;
+            color: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .result-section {
+            display: none;
+        }
+
+        .result-section.active {
+            display: block;
+        }
+
+        .result-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .image-container {
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            margin-bottom: 1.5rem;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .text-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #334155;
+            white-space: pre-wrap;
+            max-height: 250px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+        }
+
+        .meta-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .meta-tag {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+            border-radius: 2rem;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .alert {
+            background: #fef2f2;
+            border: 1px solid #fee2e2;
+            color: #991b1b;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            display: none;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 1.2rem;
+            height: 1.2rem;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI Text Recognition</h1>
+            <p class="subtitle">Extract clean, high-confidence text from your images instantly</p>
+        </header>
+
+        <div class="main-grid">
+            <div class="card">
+                <div class="result-title">Upload & Process</div>
+                <div class="drop-zone" id="drop-zone">
+                    <span class="drop-icon">📂</span>
+                    <p class="drop-text">Drag & drop your image here</p>
+                    <p class="drop-hint">or click to browse from files</p>
+                    <input type="file" id="file-input" accept="image/*">
+                </div>
+                <div class="preview-box" id="preview-box">
+                    <img id="preview-img" src="" alt="Upload Preview">
+                </div>
+                <button class="btn btn-primary" id="run-btn" disabled>
+                    Run OCR Recognition
+                </button>
+                <div class="alert" id="error-alert"></div>
+            </div>
+
+            <div class="card">
+                <div class="result-title">Recognition Result</div>
+                <div class="result-section" id="empty-result">
+                    <p style="color: #94a3b8; text-align: center; padding: 4rem 0;">
+                        Upload an image and run OCR to see bounding boxes and recognized text here.
+                    </p>
+                </div>
+                <div class="result-section" id="active-result">
+                    <div class="image-container">
+                        <img id="output-img" src="" alt="Annotated Output">
+                    </div>
+                    <div class="text-card" id="output-text"></div>
+                    <ul class="meta-list" id="word-list"></ul>
+                    <button class="btn btn-secondary" id="copy-btn">
+                        Copy Extracted Text
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const runBtn = document.getElementById('run-btn');
+        const previewBox = document.getElementById('preview-box');
+        const previewImg = document.getElementById('preview-img');
+        const emptyResult = document.getElementById('empty-result');
+        const activeResult = document.getElementById('active-result');
+        const outputImg = document.getElementById('output-img');
+        const outputText = document.getElementById('output-text');
+        const wordList = document.getElementById('word-list');
+        const copyBtn = document.getElementById('copy-btn');
+        const errorAlert = document.getElementById('error-alert');
+
+        let selectedFile = null;
+
+        emptyResult.classList.add('active');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                handleFileSelect(e.dataTransfer.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                handleFileSelect(fileInput.files[0]);
+            }
+        });
+
+        function handleFileSelect(file) {
+            if (!file.type.startsWith('image/')) {
+                showError('Please upload a valid image file.');
+                return;
+            }
+            selectedFile = file;
+            errorAlert.style.display = 'none';
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImg.src = e.target.result;
+                previewBox.style.display = 'block';
+                dropZone.style.display = 'none';
+                runBtn.disabled = false;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        runBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            runBtn.disabled = true;
+            runBtn.innerHTML = '<span class="spinner"></span>Processing OCR...';
+            errorAlert.style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch('/process', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Failed to process image');
+                }
+
+                emptyResult.classList.remove('active');
+                activeResult.classList.add('active');
+
+                outputImg.src = 'data:image/png;base64,' + data.image;
+                outputText.innerText = data.text;
+
+                wordList.innerHTML = '';
+                data.words.forEach((w) => {
+                    const li = document.createElement('li');
+                    li.className = 'meta-tag';
+                    li.innerText = `${w.text} (${Math.round(w.confidence)}%)`;
+                    wordList.appendChild(li);
+                });
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                runBtn.disabled = false;
+                runBtn.innerText = 'Run OCR Recognition';
+            }
+        });
+
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(outputText.innerText)
+                .then(() => {
+                    const originalText = copyBtn.innerText;
+                    copyBtn.innerText = 'Text Copied!';
+                    setTimeout(() => {
+                        copyBtn.innerText = originalText;
+                    }, 2000);
+                });
+        });
+
+        function showError(msg) {
+            errorAlert.innerText = msg;
+            errorAlert.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
