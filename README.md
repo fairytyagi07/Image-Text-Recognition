@@ -1,4 +1,4 @@
-Image or Text Recognition Basic
+### Image or Text Recognition Basic
 This project takes an image as input, applies image preprocessing using OpenCV, extracts text using Tesseract OCR, keeps only high-confidence text results, and saves the final output.
 
 ---
